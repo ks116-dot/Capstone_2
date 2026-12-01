@@ -1,0 +1,22 @@
+I corrected the customer_list.csv file with a delimiter in Excel 
+
+I had to remove all blank values before doing an integer conversion on the RewardsIds in the StoreSales.csv file 
+in python
+
+Blank RewardsID values
+
+↓  
+
+Remove rows with blank RewardsID
+
+↓
+
+Check that 0 blanks remain
+
+↓
+
+Convert RewardsID from float64 → integer
+
+↓
+
+int32
