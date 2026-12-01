@@ -1,0 +1,75 @@
+Store Sales
+  
+  <class 'pandas.DataFrame'>
+RangeIndex: 335129 entries, 0 to 335128
+Data columns (total 5 columns):
+ #   Column            Non-Null Count   Dtype  
+---  ------            --------------   -----  
+ 0   Transaction Date  335129 non-null  str    
+ 1   Store ID          335129 non-null  int64  
+ 2   RewardsID         34943 non-null   float64
+ 3   Prod Num          335129 non-null  str    
+ 4   Sale Amount       335129 non-null  float64
+dtypes: float64(2), int64(1), str(2)
+memory usage: 10.2 MB
+
+Store Detail
+  
+  <class 'pandas.DataFrame'>
+RangeIndex: 111 entries, 0 to 110
+Data columns (total 6 columns):
+ #   Column             Non-Null Count  Dtype
+---  ------             --------------  -----
+ 0   Store Location     111 non-null    str  
+ 1   State              111 non-null    str  
+ 2   Store ID           111 non-null    int64
+ 3   Territory Manager  111 non-null    str  
+ 4   Region             111 non-null    str  
+ 5   Region Director    111 non-null    str  
+dtypes: int64(1), str(5)
+memory usage: 3.1 KB
+
+Products
+  
+  <class 'pandas.DataFrame'>
+RangeIndex: 669 entries, 0 to 668
+Data columns (total 4 columns):
+ #   Column         Non-Null Count  Dtype
+---  ------         --------------  -----
+ 0   Prod Num       669 non-null    str  
+ 1   Product        669 non-null    str  
+ 2   CategoryID     669 non-null    int64
+ 3   SubcategoryID  669 non-null    str  
+dtypes: int64(1), str(3)
+memory usage: 13.1 KB
+
+ProductsCategories
+ 
+  <class 'pandas.DataFrame'>
+RangeIndex: 52 entries, 0 to 51
+Data columns (total 4 columns):
+ #   Column         Non-Null Count  Dtype
+---  ------         --------------  -----
+ 0   CategoryID     52 non-null     int64
+ 1   Category       52 non-null     str  
+ 2   SubcategoryID  52 non-null     str  
+ 3   Subcategory    52 non-null     str  
+dtypes: int64(1), str(3)
+memory usage: 1.1 KB
+  
+customer_list
+ 
+  <class 'pandas.DataFrame'>
+RangeIndex: 521 entries, 0 to 520
+Data columns (total 7 columns):
+ #   Column        Non-Null Count  Dtype
+---  ------        --------------  -----
+ 0   cust_id       521 non-null    int64
+ 1   date          521 non-null    str  
+ 2   time          521 non-null    str  
+ 3   name          521 non-null    str  
+ 4   email         521 non-null    str  
+ 5   phone         520 non-null    str  
+ 6   sms-opt-out   520 non-null    str  
+dtypes: int64(1), str(6)
+memory usage: 16.4 KB
