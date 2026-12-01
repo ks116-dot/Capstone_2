@@ -1,0 +1,12 @@
+Done so far:
+
+Imported the CSVs.
+Checked each CSV with .info().
+Handled the customer_list delimiter.
+Confirmed Transaction Date is a date.
+Removed missing RewardsID rows.
+Converted RewardsID from float64 to int32.
+Identified the join keys.
+Completed the joins between the related datasets.
+
+Next are the data questions
