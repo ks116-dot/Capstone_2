@@ -1,0 +1,24 @@
+Project Setup
+
+import pandas as pd
+
+df = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+df.head()
+
+
+This code shows that I imported Pandas and my first CSV file.
+I also ran .info(), which gives you an output with all the information about that CSV file.
+
+I did this for each CSV in the dataset
+
+Next, I changed the "Rewards ID' column from a float to an integer data type. 
+
+
+Joining Keys 
+
+
+
+
+
+
+
