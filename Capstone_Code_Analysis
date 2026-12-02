@@ -1,9 +1,9 @@
-Project Setup
+                                                Project Setup
 
-import pandas as pd
+                        import pandas as pd
 
-df = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
-df.head()
+                        df = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+                        df.head()
 
 
 This code shows that I imported Pandas and my first CSV file.
@@ -14,7 +14,7 @@ I did this for each CSV in the dataset
 Next, I changed the "Rewards ID' column from a float to an integer data type. 
 
 
-Joining Keys 
+                                                Joining Keys 
 
 I know that StoreSales and Store Details share: Store ID
             StoreSales and Products share: Prod Num
@@ -23,36 +23,122 @@ I know that StoreSales and Store Details share: Store ID
 So I use .merge() to join the dataframes
     * I also double-checked the columns in each dataframe by using .columns
 
-pd.merge(df, StoreDetail, on="Store ID")
+                        pd.merge(df, StoreDetail, on="Store ID")
 
 This merges StoreSales and StoreDetail
 
-pd.merge(df, Products, on="Prod Num")
+                        pd.merge(df, Products, on="Prod Num")
 
 This merges StoreSales and Products
 
-pd.merge(Products, ProductCategories, on=(["CategoryID", "SubcategoryID"]))
+                        pd.merge(Products, ProductCategories, on=(["CategoryID", "SubcategoryID"]))
 
 This merges Products and ProductCategories
 
-Questions Start Here
+                                                Questions Start Here
 
 Question 1 — Territory Overview
 Question: Who are the territory managers for the sales territories assigned? What are the store IDs and cities for the stores in each assigned sales territory?
 
+To answer this question, first I recalled the StoreDetail CSV file
+
+                        StoreDetail = pd.read_csv("Capstone_2_csv_files/StoreDetail.csv")
+                        StoreDetail.columns
+
+Next, the question asks for the territory managers for the sales territories assigned, so I did:
+               
+                        StoreDetail[(StoreDetail["State"] == "Massachusetts") | (StoreDetail["State"] == "Connecticut")]
+
+In this code, I used the equality operator for "Massachusetts" and "Connecticut" to get only those states. 
+Also, I used the boolean OR operator (|) to separate the two conditions.
 
 
+            Question 1 Answer:
+                        Connecticut/ East region manager is Ellen Lemon
+                        Massachusetts/ Northeast region manager is Bio Heap
+Question 2 - Monthly Revenue
+Question: What is the monthly total revenue for in-store sales in each of the two sales territories, over the full period covered by the data?
 
 
+To answer this question, first I recall the StoreSales CSV file 
+                     
+                        StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+                        StoreSales.columns
+Next, I first change the "Transaction Date" column from strings to dates by using .to_datetime
 
+                        StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
 
+Then, I used .groupby() to pull year and month from the dataframes
+            * I also used .dt.year and .dt.month 
 
+                        
+                        StoreSales.groupby([
+                             StoreSales["Transaction Date"].dt.year,
+                             StoreSales["Transaction Date"].dt.month
+                                ])
+                        StoreSales["Sale Amount"].sum()
+And for my calculation, I use .sum() to get the total across the full dataset
 
+            Output: Transaction Date  Transaction Date
+2022              1                   250349.30
+                  2                   242838.80
+                  3                   261471.40
 
+This is the exact output it gave me, but I thought, why doesn't it look like a table?
 
+So I asked ChatGPT to teach me a method I can use so my output looks like a normal table output 
 
+I was taught the method .reset_index() 
+            This method turns the index into regular columns, so the output can look like a table.
 
+So I redid the code above to:
 
+                      MonthlyRev = FilterSales.groupby([
+                            FilterSales["Transaction Date"].dt.year.rename("Year"),
+                            FilterSales["Transaction Date"].dt.month.rename("Month")
+                      ])["Sale Amount"].sum().reset_index().rename(columns={"Sale Amount": "MonthlySales"})  
 
+Two Things:
+            I also learned how, in SQL queries, we have AS to change the name of a column.
+            In Python, we use the method .rename in the data structure dictionary-style brackets 
+  
+                       ["Sale Amount"].sum().reset_index().rename(columns={"old column": "new column"})  
+                                    * I also created a new variable for this called MonthlyRev 
+In this code:
+                        TotalRev = StoresSales["Sale Amount"].sum()
+                        MonthlyRev["TotalRev"] = TotalRev
+In my output, I wanted the total revenue for the entire dataset to display, so I calculated the .sum() of the entire dataset
+and added the column to the output table
 
+Afterward, I learned another method called .loc 
 
+            .loc selects the rows and/or columns you want to keep by labels and conditions
+This means that I can select rows or columns by a range or name and give that a true or false condition
+
+                        MonthlyRev.loc[0:46, "TotalRev"] = None
+In this code, I'm telling pandas in the range from row 0 to row 46 to display None/NaN, but row 47 is where it displays the total revenue for the entire dataset
+
+I also learned another method called .duplicated
+
+            .duplicated checks for duplicates and marks them with booleans (True / False) based on the condition
+
+In this code:
+                        MonthlyRev.loc[MonthlyRev.duplicated("Year"), "Year"] = None
+
+Before this code, the Year values were being repeated in each row 
+
+I used .duplicated("Year") to check which year values were repeated
+then used .loc to select those repeated Year values and replace them with None. 
+
+This makes each year display only once instead of being repeated in every row.
+
+After this code, my Year Values became floats
+so using this code: 
+                        MonthlyRev["Year"] = MonthlyRev["Year"].astype("Int64")
+
+I changed the data type from a float to an integer 
+            * double-checked:
+                       MonthlyRev["Year"].dtype
+         Output:       Int64Dtype()
+
+After all this code ran, the dataframe MonthlyRev and my final table ran successfully 
