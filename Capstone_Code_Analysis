@@ -16,6 +16,40 @@ Next, I changed the "Rewards ID' column from a float to an integer data type.
 
 Joining Keys 
 
+I know that StoreSales and Store Details share: Store ID
+            StoreSales and Products share: Prod Num
+            Products and ProductCategories share: Category ID and Subcategory ID
+
+So I use .merge() to join the dataframes
+    * I also double-checked the columns in each dataframe by using .columns
+
+pd.merge(df, StoreDetail, on="Store ID")
+
+This merges StoreSales and StoreDetail
+
+pd.merge(df, Products, on="Prod Num")
+
+This merges StoreSales and Products
+
+pd.merge(Products, ProductCategories, on=(["CategoryID", "SubcategoryID"]))
+
+This merges Products and ProductCategories
+
+Questions Start Here
+
+Question 1 — Territory Overview
+Question: Who are the territory managers for the sales territories assigned? What are the store IDs and cities for the stores in each assigned sales territory?
+
+
+
+
+
+
+
+
+
+
+
 
 
 
