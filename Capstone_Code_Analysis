@@ -272,8 +272,16 @@ and I made another variable called WinningStores, and I used the ~ to reverse th
 
 This lets you select the rows that are not duplicates.
 
+Code:
+    DuplicateCheck = SortedData.duplicated("State")
+    WinningStores = ~DuplicateCheck
 
+Then I made another variable called TopStores so I can take SortedData and keep the rows that are True in WinningStores
 
+Code:
+    TopStores = SortedData[WinningStores]
+
+Then I recalled TopStores with .reset_index()
 
 
 
