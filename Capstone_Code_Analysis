@@ -283,6 +283,75 @@ Code:
 
 Then I recalled TopStores with .reset_index()
 
+Question 4 — Top Rewards Shoppers
+
+        Question: Comparing the customer ID from the customer list data with the rewards ID from the sales data, who were the top customers in each sales territory?
+
+I started by recalling the StoreSales and customer_list2  CSV files
+Then I created the variable CombinedDT and merged customer_list2 and StoreSales using what I learned: left_on and right_on, with the columns "cust_id" and RewardsID 
+
+Code:
+    CombinedDT = customer_list2.merge(StoreSales, 
+                                 left_on="cust_id",
+                                 right_on="RewardsID"
+                                )
+
+Then I made a new variable called CombineDTs and merged CombinedDT with StoreDetail on the column "Store ID"
+
+Code:
+    CombineDTs = CombinedDT.merge(StoreDetail, on=["Store ID"])
+
+
+After that, I made another variable called Customer, and I grouped by CombineDTs using the columns: "name", "cust_id", and "State"
+
+Code:
+    Customer = CombineDTs.groupby([
+    CombineDTs["name"],
+    CombineDTs["cust_id"],
+    CombineDTs["State"]
+  ])
+After that, I used the " Sale Amount " column to calculate the sum 
+  This will calculate each customer's transactions to a total amount
+
+Code:
+    ["Sale Amount"].sum().reset_index()
+
+
+After that, I created a new variable called Customers; with this code, I sorted the values using the "State" and "Sale Amount" 
+
+Code:
+    Customers= Customer.sort_values(
+    by=["State", 
+        "Sale Amount"],
+        ascending= [True, False])
+After this, I created a new variable called CustomerDups, and I used .duplicated to check for duplicates in the State column. 
+Then I used a new variable called TopCustomer, and I reversed the results of .duplicated()
+
+Code:
+    CustomerDups = Customers.duplicated(["State"])
+    TopCustomer = ~CustomerDups
+
+Then I made a new variable called BestCustomers, and I combined Customer and TopCustomer using square brackets[]
+
+Code:
+    BestCustomers = Customer[TopCustomer]
+
+Then I ran BestCustomers and successfully got my answer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
