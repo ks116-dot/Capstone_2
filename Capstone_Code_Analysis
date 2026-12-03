@@ -37,7 +37,9 @@ This merges Products and ProductCategories
 
                                                 Questions Start Here
 
-Question 1 — Territory Overview
+                                          Question 1 — Territory Overview
+
+
 Question: Who are the territory managers for the sales territories assigned? What are the store IDs and cities for the stores in each assigned sales territory?
 
 To answer this question, first I recalled the StoreDetail CSV file
@@ -58,7 +60,9 @@ Also, I used the boolean OR operator (|) to separate the two conditions.
                         Massachusetts/ Northeast region manager is Bio Heap
 
 
-Question 2 - Monthly Revenue
+                                            Question 2 - Monthly Revenue
+
+
 Question: What is the monthly total revenue for in-store sales in each of the two sales territories, over the full period covered by the data?
 
 To answer this question, first I recall the StoreSales CSV file
@@ -198,7 +202,11 @@ I changed the data type from a float to an integer
 
 After all this code ran, the dataframe MonthlyRev and my final table ran successfully 
 
-Question 3 - Store Rankings 
+
+
+                                              Question 3 - Store Rankings 
+
+
 Question: How would you rank each store's sales performance within each sales territory? Which are the top-performing stores?
 
 To start, I recall the CSV files Store Sales and Store Detail
@@ -283,9 +291,13 @@ Code:
 
 Then I recalled TopStores with .reset_index()
 
-Question 4 — Top Rewards Shoppers
 
-        Question: Comparing the customer ID from the customer list data with the rewards ID from the sales data, who were the top customers in each sales territory?
+
+                                              Question 4 — Top Rewards Shoppers
+
+       
+
+Question: Comparing the customer ID from the customer list data with the rewards ID from the sales data, who were the top customers in each sales territory?
 
 I started by recalling the StoreSales and customer_list2  CSV files
 Then I created the variable CombinedDT and merged customer_list2 and StoreSales using what I learned: left_on and right_on, with the columns "cust_id" and RewardsID 
@@ -340,18 +352,128 @@ Then I ran BestCustomers and successfully got my answer
 
 
 
+                              Question 5 — Category Performance
 
 
 
 
+Question: What is the number of transactions per month by product category in each assigned territory? 
+          What is total sales revenue per month by category? 
+          What might this tell you about the most popular products, and where could there be opportunity for growth?
+
+I broke this question down into three parts
+
+          Part 1:
+          What is the number of transactions per month by product category in each assigned territory? 
+
+          Part 2
+          What is total sales revenue per month by category? 
+
+          Part 3
+          What might this tell you about the most popular products, and where could there be opportunity for growth?
 
 
+                                Part 1 
 
 
+I started by recalling the StoreSales, Products, and ProductCategories CSV files
+  
+  Also, I had to change the StoreSales "Transaction Date" column from a string to a date
+
+Code:
+    StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
+
+To start, I used a variable called Merge1 and merged StoreSales and Products on the matching column Prod Num 
+
+Code:
+    Merge1 = StoreSales.merge(Products, on="Prod Num")
+
+After that, I created a new variable called Merge2, and I merged Merge1 with ProductCategories on the matching column SubcategoryID
+
+Code:
+    Merge2 = Merge1.merge(ProductCategories, on="SubcategoryID")
+
+Then, I used another variable called Merge3, and I merged Merge2 with StoreDetail on the matching column Store ID
+
+Code:
+    Merge3 = Merge2.merge(StoreDetail, on= "Store ID")
+
+I used all these merges to get all these dataframe columns into one place 
+
+Then I created a variable AssignedTerritories, and I used Merge3 and another method I learned called .isin
+
+        .isin checks whether the values in a column match any value in a list
+Code:
+    AssignedTerritories = Merge3[ Merge3["State"].isin(["Massachusetts", "Connecticut"])]
+
+I used .isin to make sure that my output was for only my assigned territories, which are Massachusetts and Connecticut
 
 
+                    Half of Part 1 is done  
 
 
+Now I need to code for the transaction count 
 
+Then, I created a variable called TransactionCount and grouped by the AssignedTerritories 
+Then I used Transaction Date to get the year and month
+    Also, I renamed them to Year and Month for my final output 
+
+Then I added the Category column to the grouping
+
+Code:
+    TransactionCount = AssignedTerritories.groupby([
+    AssignedTerritories["Transaction Date"].dt.year.rename("Year"),
+    AssignedTerritories["Transaction Date"].dt.month.rename("Month"),
+    AssignedTerritories["Category"]
+])
+
+After grouping, I used the transaction date column to get the count of transactions using another method I learned called .size 
+
+          .size counts the number of rows in each group 
+Then I used .reset_index so my output could be returned as a regular table structure
+
+Code:
+    ["Transaction Date"].size().reset_index()
+
+Then I ran TransactionCount 
+
+In my output, I got each transaction's count per month for Massachusetts and Connecticut
+    Also, I added Year and Category to see in what year and in which category 
+
+
+                      Part 2
+
+
+I started with the variable Monthly Revenue and grouped it by AssignedTerritories 
+   
+      ** I used copy and paste from the last grouping and just changed the variable and calculation
+
+Code:
+    MonthlyRevenue = AssignedTerritories.groupby([
+    AssignedTerritories["Transaction Date"].dt.year.rename("Year"),
+    AssignedTerritories["Transaction Date"].dt.month.rename("Month"),
+    AssignedTerritories["Category"]
+])["Sale Amount"].sum().reset_index()
+
+Then I ran MonthlyRevenue
+
+In my output, I got the monthly revenue per category for Massachusetts and Connecticut
+    Also, I added Year to see which year 
+
+
+         
+                    Part 3 
+
+For this, I created the variable LowestValue and grouped by the monthly revenue, but only using the Category column 
+and for my calculation I used  Sale Amount with .min to see the least value 
+
+Code:
+    LowestValue = MonthlyRevenue.groupby([
+    MonthlyRevenue["Category"]
+    ])["Sale Amount"].min().reset_index()
+
+Then I ran LowestValue to see that:
+
+        Answer: Apparel and Merchandise and Art Supplies have the lowest values and need growth
 
 
