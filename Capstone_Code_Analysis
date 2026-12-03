@@ -56,89 +56,226 @@ Also, I used the boolean OR operator (|) to separate the two conditions.
             Question 1 Answer:
                         Connecticut/ East region manager is Ellen Lemon
                         Massachusetts/ Northeast region manager is Bio Heap
+
+
 Question 2 - Monthly Revenue
 Question: What is the monthly total revenue for in-store sales in each of the two sales territories, over the full period covered by the data?
 
+To answer this question, first I recall the StoreSales CSV file
 
-To answer this question, first I recall the StoreSales CSV file 
-                     
-                        StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
-                        StoreSales.columns
+```
+                    StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+                    StoreSales.columns
+```
+
 Next, I first change the "Transaction Date" column from strings to dates by using .to_datetime
 
-                        StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
+```
+                    StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
+```
 
-Then, I used .groupby() to pull year and month from the dataframes
-            * I also used .dt.year and .dt.month 
+Next, I merged StoreDetail with StoreSales using the common column "Store ID"
 
-                        
-                        StoreSales.groupby([
-                             StoreSales["Transaction Date"].dt.year,
-                             StoreSales["Transaction Date"].dt.month
-                                ])
-                        StoreSales["Sale Amount"].sum()
-And for my calculation, I use .sum() to get the total across the full dataset
+```
+                    FilterSales = StoreDetail.merge(StoreSales, on="Store ID")
+```
 
-            Output: Transaction Date  Transaction Date
+I did this because I needed the "State" column from StoreDetail to identify which sales belonged to Massachusetts and Connecticut.
+
+Then, I learned how to use .isin() to filter the data so that only Massachusetts and Connecticut would appear in my output.
+
+```
+                    SalesTerritories = FilterSales[
+                        FilterSales["State"].isin(["Massachusetts", "Connecticut"])
+                    ]
+
+         .isin() checks whether values in a column match any value in a list.
+         This allowed me to keep only the two states I needed and remove all the other states.
+```
+
+Then, I used .groupby() to pull year, month, and state from the dataframes
+  I also used .dt.year and .dt.month
+
+```
+                    SalesTerritories.groupby([
+                         SalesTerritories["Transaction Date"].dt.year.rename("Year"),
+                         SalesTerritories["Transaction Date"].dt.month.rename("Month"),
+                         SalesTerritories["State"]
+                            ])
+                    SalesTerritories["Sale Amount"].sum()
+```
+
+And for my calculation, I used .sum() to get the total across the full dataset
+
+```
+        Output: Transaction Date  Transaction Date
+```
+
 2022              1                   250349.30
-                  2                   242838.80
-                  3                   261471.40
+2                   242838.80
+3                   261471.40
 
 This is the exact output it gave me, but I thought, why doesn't it look like a table?
 
-So I asked ChatGPT to teach me a method I can use so my output looks like a normal table output 
+So I asked ChatGPT to teach me a method I can use so my output looks like a normal table output
 
-I was taught the method .reset_index() 
-            This method turns the index into regular columns, so the output can look like a table.
+I was taught the method .reset_index()
+This method turns the index into regular columns, so the output can look like a table.
+
+I also learned how to use .set_option() to display all the rows in my output instead of having pandas hide some of the rows.
+
+```
+                    pd.set_option("display.max_rows", None)
+
+        This tells pandas to display all the rows instead of shortening the output. This helped me see the complete monthly revenue table for both Massachusetts and Connecticut.
+```
 
 So I redid the code above to:
 
-                      MonthlyRev = FilterSales.groupby([
-                            FilterSales["Transaction Date"].dt.year.rename("Year"),
-                            FilterSales["Transaction Date"].dt.month.rename("Month")
-                      ])["Sale Amount"].sum().reset_index().rename(columns={"Sale Amount": "MonthlySales"})  
+```
+                  MonthlyRev = SalesTerritories.groupby([
+                        SalesTerritories["Transaction Date"].dt.year.rename("Year"),
+                        SalesTerritories["Transaction Date"].dt.month.rename("Month"),
+                        SalesTerritories["State"]
+                  ])["Sale Amount"].sum().reset_index().rename(columns={"Sale Amount": "MonthlySales"})  
+```
 
 Two Things:
-            I also learned how, in SQL queries, we have AS to change the name of a column.
-            In Python, we use the method .rename in the data structure dictionary-style brackets 
-  
-                       ["Sale Amount"].sum().reset_index().rename(columns={"old column": "new column"})  
-                                    * I also created a new variable for this called MonthlyRev 
+I also learned how, in SQL queries, we use AS to change the name of a column.
+In Python, we use the method .rename in the data structure dictionary-style brackets
+
+```
+                   ["Sale Amount"].sum().reset_index().rename(columns={"old column": "new column"})  
+                                  I also created a new variable for this called MonthlyRev 
+```
+
 In this code:
-                        TotalRev = StoresSales["Sale Amount"].sum()
-                        MonthlyRev["TotalRev"] = TotalRev
-In my output, I wanted the total revenue for the entire dataset to display, so I calculated the .sum() of the entire dataset
+TotalRev = SalesTerritories["Sale Amount"].sum()
+MonthlyRev["TotalRev"] = TotalRev
+
+In my output, I wanted the total revenue for the MA and CT sales combined to display, so I calculated the .sum() of the filtered data
 and added the column to the output table
 
-Afterward, I learned another method called .loc 
+Afterward, I learned another method called .loc
 
-            .loc selects the rows and/or columns you want to keep by labels and conditions
+```
+        .loc selects the rows and/or columns you want to keep by labels and conditions
+```
+
 This means that I can select rows or columns by a range or name and give that a true or false condition
 
-                        MonthlyRev.loc[0:46, "TotalRev"] = None
+```
+                    MonthlyRev.loc[0:46, "TotalRev"] = None
+```
+
 In this code, I'm telling pandas in the range from row 0 to row 46 to display None/NaN, but row 47 is where it displays the total revenue for the entire dataset
 
 I also learned another method called .duplicated
 
-            .duplicated checks for duplicates and marks them with booleans (True / False) based on the condition
+```
+        .duplicated checks for duplicates and marks them with booleans (True / False) based on the condition
+```
 
 In this code:
-                        MonthlyRev.loc[MonthlyRev.duplicated("Year"), "Year"] = None
+MonthlyRev.loc[MonthlyRev.duplicated(["State", "Year"]), "Year"] = None
 
-Before this code, the Year values were being repeated in each row 
+Before this code, the Year values were being repeated in each row
 
-I used .duplicated("Year") to check which year values were repeated
-then used .loc to select those repeated Year values and replace them with None. 
+I used .duplicated(["State", "Year"]) to check which years were repeated within each state, 
+then used .loc to select those repeated Year values and replace them with None.
 
-This makes each year display only once instead of being repeated in every row.
+This makes each year display only once for Massachusetts and once for Connecticut instead of being repeated in every row.
 
-After this code, my Year Values became floats
-so using this code: 
-                        MonthlyRev["Year"] = MonthlyRev["Year"].astype("Int64")
+After this code, my Year Values became floats, 
+so using this code:
+MonthlyRev["Year"] = MonthlyRev["Year"].astype("Int64")
 
-I changed the data type from a float to an integer 
-            * double-checked:
+I changed the data type from a float to an integer
+   Double-checked:
+
                        MonthlyRev["Year"].dtype
          Output:       Int64Dtype()
 
 After all this code ran, the dataframe MonthlyRev and my final table ran successfully 
+
+Question 3 - Store Rankings 
+Question: How would you rank each store's sales performance within each sales territory? Which are the top-performing stores?
+
+To start, I recall the CSV files Store Sales and Store Detail
+
+Codes:
+      StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+      StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
+
+Then I use .info() to get all the information for both files
+
+Then I converted the date from strings to integers 
+
+Code:
+    StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
+
+Then I used .dt.year.between to get the range from 2022 to 2025
+
+Code:
+    StoreSales = StoreSales[StoreSales["Transaction Date"].dt.year.between(2022,2025)]
+
+In this next code, I learned .unique
+
+          .unique is used to return the different values in a column without duplication 
+
+I used .dt.year.unique() so the years won't be duplicated
+
+Code:
+    StoreSales["Transaction Date"].dt.year.unique()
+    array([2022, 2023, 2024, 2025])
+
+I used this so that in my final output, each year appears once 
+
+Then I use .merge to join the DataFrames StoreSales and StoreDetail with the connecting column "Store ID"
+And I named it with a new variable called CombinedData
+
+Code:
+    CombinedData = StoreSales.merge(StoreDetail, on="Store ID")
+
+Then I used 
+
+    CombinedData.head()
+
+.head shows me the first 5 rows in the dataframe
+
+Then I made the variable StoreGroups to group by the CombinedData and the columns State and Store Location
+
+Code:
+    StoreGroups = CombinedData.groupby([
+    CombinedData["State"],
+    CombinedData["Store Location"]
+])
+
+After that, I calculated the sum using .sum() and renamed it FullPeriodTotal using .rename(), and I used .reset_index()
+
+Code:
+    ["Sale Amount"].sum().reset_index().rename(columns={"Sale Amount": "FullPeriodTotal"})
+
+Then I used .head() to see what the table would look like 
+
+Then I sorted columns, and I used ascending so it can be highest to lowest
+
+Code:
+    StoreGroups.sort_values(
+    by=["State",
+        "FullPeriodTotal"],
+    ascending=[True, False]
+)
+
+Then I made a new variable called DuplicateCheck, and I used .duplicated to check for duplicates in the State columns
+and I made another variable called WinningStores, and I used the ~ to reverse the boolean conditions 
+
+This lets you select the rows that are not duplicates.
+
+
+
+
+
+
+
+
