@@ -1,0 +1,26 @@
+Question: Who are the territory managers for the assigned sales territories? What are the store IDs and cities for the stores in each assigned sales territory?
+
+Question 1 Answer: The Connecticut manager is Ellen Lemon; the Massachusetts manager is Bio Heap 
+Question 3
+Question: How would you rank each store's sales performance within each sales territory? Which are the top-performing stores?
+index	State	Store Location	FullPeriodTotal
+0	4	Colorado	Denver	917471.53
+1	23	Connecticut	New London	331116.76
+2	31	Florida	Miami	618846.25
+3	42	Maine	South Portland	332611.76
+4	48	Maryland	North Harford	8708119.00
+5	69	Massachusetts	Worcester	602183.44
+6	81	New Jersey	Newark	623163.53
+7	91	New York	New York	621565.02
+8	99	South Carolina	Greenville	337002.00
+9	104	Texas	Beaumont	637818.90
+
+Question 4 top customers 
+Marie S.	18	Connecticut	4388.87
+Beverly Crusher	292	Massachusetts	4758.92
+
+Question 5 
+What is total sales revenue per month by category? 
+
+Question 6
+Recommendations
