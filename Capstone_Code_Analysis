@@ -40,7 +40,7 @@ This merges Products and ProductCategories
                                           Question 1 — Territory Overview
 
 
-Question: Who are the territory managers for the sales territories assigned? What are the store IDs and cities for the stores in each assigned sales territory?
+Question: Who are the territory managers for the assigned sales territories? What are the store IDs and cities for the stores in each assigned sales territory?
 
 To answer this question, first I recalled the StoreDetail CSV file
 
@@ -52,7 +52,7 @@ Next, the question asks for the territory managers for the sales territories ass
                         StoreDetail[(StoreDetail["State"] == "Massachusetts") | (StoreDetail["State"] == "Connecticut")]
 
 In this code, I used the equality operator for "Massachusetts" and "Connecticut" to get only those states. 
-Also, I used the boolean OR operator (|) to separate the two conditions.
+I also used the boolean OR operator (|) to combine the two conditions.
 
 
             Question 1 Answer:
@@ -67,53 +67,53 @@ Question: What is the monthly total revenue for in-store sales in each of the tw
 
 To answer this question, first I recall the StoreSales CSV file
 
-```
+
                     StoreSales = pd.read_csv("Capstone_2_csv_files/StoreSales.csv")
                     StoreSales.columns
-```
+
 
 Next, I first change the "Transaction Date" column from strings to dates by using .to_datetime
 
-```
+
                     StoreSales["Transaction Date"] = pd.to_datetime(StoreSales["Transaction Date"])
-```
+
 
 Next, I merged StoreDetail with StoreSales using the common column "Store ID"
 
-```
+
                     FilterSales = StoreDetail.merge(StoreSales, on="Store ID")
-```
+
 
 I did this because I needed the "State" column from StoreDetail to identify which sales belonged to Massachusetts and Connecticut.
 
 Then, I learned how to use .isin() to filter the data so that only Massachusetts and Connecticut would appear in my output.
 
-```
+
                     SalesTerritories = FilterSales[
                         FilterSales["State"].isin(["Massachusetts", "Connecticut"])
                     ]
 
          .isin() checks whether values in a column match any value in a list.
          This allowed me to keep only the two states I needed and remove all the other states.
-```
+
 
 Then, I used .groupby() to pull year, month, and state from the dataframes
   I also used .dt.year and .dt.month
 
-```
+
                     SalesTerritories.groupby([
                          SalesTerritories["Transaction Date"].dt.year.rename("Year"),
                          SalesTerritories["Transaction Date"].dt.month.rename("Month"),
                          SalesTerritories["State"]
                             ])
                     SalesTerritories["Sale Amount"].sum()
-```
+
 
 And for my calculation, I used .sum() to get the total across the full dataset
 
-```
+
         Output: Transaction Date  Transaction Date
-```
+
 
 2022              1                   250349.30
 2                   242838.80
@@ -128,30 +128,30 @@ This method turns the index into regular columns, so the output can look like a 
 
 I also learned how to use .set_option() to display all the rows in my output instead of having pandas hide some of the rows.
 
-```
+
                     pd.set_option("display.max_rows", None)
 
         This tells pandas to display all the rows instead of shortening the output. This helped me see the complete monthly revenue table for both Massachusetts and Connecticut.
-```
+
 
 So I redid the code above to:
 
-```
+
                   MonthlyRev = SalesTerritories.groupby([
                         SalesTerritories["Transaction Date"].dt.year.rename("Year"),
                         SalesTerritories["Transaction Date"].dt.month.rename("Month"),
                         SalesTerritories["State"]
                   ])["Sale Amount"].sum().reset_index().rename(columns={"Sale Amount": "MonthlySales"})  
-```
+
 
 Two Things:
 I also learned how, in SQL queries, we use AS to change the name of a column.
 In Python, we use the method .rename in the data structure dictionary-style brackets
 
-```
+
                    ["Sale Amount"].sum().reset_index().rename(columns={"old column": "new column"})  
                                   I also created a new variable for this called MonthlyRev 
-```
+
 
 In this code:
 TotalRev = SalesTerritories["Sale Amount"].sum()
@@ -162,23 +162,23 @@ and added the column to the output table
 
 Afterward, I learned another method called .loc
 
-```
+
         .loc selects the rows and/or columns you want to keep by labels and conditions
-```
+
 
 This means that I can select rows or columns by a range or name and give that a true or false condition
 
-```
+
                     MonthlyRev.loc[0:46, "TotalRev"] = None
-```
+
 
 In this code, I'm telling pandas in the range from row 0 to row 46 to display None/NaN, but row 47 is where it displays the total revenue for the entire dataset
 
 I also learned another method called .duplicated
 
-```
+
         .duplicated checks for duplicates and marks them with booleans (True / False) based on the condition
-```
+
 
 In this code:
 MonthlyRev.loc[MonthlyRev.duplicated(["State", "Year"]), "Year"] = None
@@ -472,7 +472,7 @@ Code:
     MonthlyRevenue["Category"]
     ])["Sale Amount"].min().reset_index()
 
-Then I ran LowestValue to see that:
+Then I ran LowestValue to see my final table
 
         Answer: Apparel and Merchandise and Art Supplies have the lowest values and need growth
 
